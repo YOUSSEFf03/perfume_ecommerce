@@ -36,7 +36,7 @@ export function FashionHero() {
             Not Decided
           </h1>
           <p className="mt-7 max-w-sm text-[15px] leading-[1.75] text-muted-foreground">
-            Accessories built around silhouette and fabric, not the season's noise. Pieces that
+            Accessories built around silhouette and fabric, not the season&apos;s noise. Pieces that
             finish an outfit rather than compete with it.
           </p>
           <a
