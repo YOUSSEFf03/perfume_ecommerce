@@ -31,12 +31,12 @@ export class SiteSettingsService {
 
   async updateHeroImage(file: Express.Multer.File) {
     const current = await this.get();
-    const { url, publicId } = await this.uploads.uploadSiteImage(file);
-    await this.uploads.deleteImage(current.heroImagePublicId);
+    const { url, key } = await this.uploads.uploadSiteImage(file);
+    await this.uploads.deleteImage(current.heroImageKey);
 
     return this.prisma.siteSettings.update({
       where: { id: SITE_SETTINGS_ID },
-      data: { heroImagePath: url, heroImagePublicId: publicId },
+      data: { heroImagePath: url, heroImageKey: key },
     });
   }
 }

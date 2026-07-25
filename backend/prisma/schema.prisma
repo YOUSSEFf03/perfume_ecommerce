@@ -42,13 +42,13 @@ model Product {
 }
 
 model ProductImage {
-  id           String   @id @default(cuid())
-  productId    String
-  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  path         String
-  cloudinaryId String?
-  position     Int      @default(0)
-  createdAt    DateTime @default(now())
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  path       String
+  storageKey String?
+  position   Int      @default(0)
+  createdAt  DateTime @default(now())
 
   @@index([productId])
 }
@@ -59,7 +59,7 @@ model SiteSettings {
   heroTitle            String
   heroSubtitle         String
   heroImagePath        String?
-  heroImagePublicId    String?
+  heroImageKey         String?
   whatsappNumber       String
   browseCollectionText String
   updatedAt            DateTime @updatedAt

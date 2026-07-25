@@ -119,13 +119,13 @@ export class ProductsService {
       orderBy: { position: 'desc' },
     });
 
-    const { url, publicId } = await this.uploads.uploadProductImage(file);
+    const { url, key } = await this.uploads.uploadProductImage(file);
 
     return this.prisma.productImage.create({
       data: {
         productId,
         path: url,
-        cloudinaryId: publicId,
+        storageKey: key,
         position: (last?.position ?? -1) + 1,
       },
     });
@@ -138,7 +138,7 @@ export class ProductsService {
     }
 
     await this.prisma.productImage.delete({ where: { id: imageId } });
-    await this.uploads.deleteImage(image.cloudinaryId);
+    await this.uploads.deleteImage(image.storageKey);
 
     return { success: true };
   }

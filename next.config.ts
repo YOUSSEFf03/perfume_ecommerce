@@ -3,6 +3,9 @@ import path from "path";
 
 const apiUrl = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001");
 const isLocalApi = ["localhost", "127.0.0.1", "::1"].includes(apiUrl.hostname);
+const r2PublicUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL
+  ? new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL)
+  : undefined;
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -18,11 +21,15 @@ const nextConfig: NextConfig = {
         pathname: "/uploads/**",
         search: "",
       },
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "/**",
-      },
+      ...(r2PublicUrl
+        ? [
+            {
+              protocol: r2PublicUrl.protocol.replace(":", "") as "http" | "https",
+              hostname: r2PublicUrl.hostname,
+              pathname: "/**",
+            },
+          ]
+        : []),
     ],
     // The API runs on localhost in dev; harmless there, and this stays off automatically
     // once NEXT_PUBLIC_API_URL points at a real domain in production.
