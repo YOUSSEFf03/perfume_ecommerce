@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'crypto';
 import { extname } from 'path';
+import ws from 'ws';
 
 export interface StorageUploadResult {
   url: string;
@@ -22,6 +23,9 @@ export class SupabaseStorageService {
 
     this.client = createClient(supabaseUrl, configService.getOrThrow<string>('SUPABASE_SERVICE_ROLE_KEY'), {
       auth: { persistSession: false },
+      // Node 20 has no global WebSocket; supabase-js's Realtime client (unused
+      // here — we only touch Storage) still constructs one and throws without it.
+      realtime: { transport: ws as never },
     });
   }
 
