@@ -10,9 +10,7 @@ export const envValidationSchema = Joi.object({
   ADMIN_PASSWORD: Joi.string().min(8).optional(),
   CORS_ORIGIN: Joi.string().default('http://localhost:3000'),
   UPLOAD_MAX_FILE_SIZE_BYTES: Joi.number().default(5 * 1024 * 1024),
-  R2_ACCOUNT_ID: Joi.string().required(),
-  R2_ACCESS_KEY_ID: Joi.string().required(),
-  R2_SECRET_ACCESS_KEY: Joi.string().required(),
-  R2_BUCKET_NAME: Joi.string().required(),
-  R2_PUBLIC_URL: Joi.string().uri().required(),
+  SUPABASE_URL: Joi.string().uri().required(),
+  SUPABASE_SERVICE_ROLE_KEY: Joi.string().required(),
+  SUPABASE_STORAGE_BUCKET: Joi.string().required(),
 });

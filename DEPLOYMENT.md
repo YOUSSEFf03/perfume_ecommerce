@@ -5,12 +5,12 @@ its own free tier. Nothing here needs a credit card.
 
 ```
 Vercel (Next.js storefront + admin)
-   │  NEXT_PUBLIC_API_URL, NEXT_PUBLIC_R2_PUBLIC_URL
+   │  NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SUPABASE_URL
    ▼
 Render (NestJS API, Docker)
    │                     │
    ▼                     ▼
-Neon (Postgres)     Cloudflare R2 (images)
+Neon (Postgres)     Supabase Storage (images)
 ```
 
 Deploy in this order — **the backend must exist before the frontend build runs**,
@@ -18,9 +18,9 @@ because the storefront's `/collections` page is statically generated at build ti
 and needs a live API to fetch categories/products from.
 
 1. Neon (database)
-2. Cloudflare R2 (image storage)
+2. Supabase Storage (image storage)
 3. Render (backend API) — needs #1 and #2's credentials
-4. Vercel (frontend) — needs #3's URL and R2's public URL
+4. Vercel (frontend) — needs #3's URL and Supabase's project URL
 5. Point Render's CORS back at the Vercel URL
 
 ---
@@ -28,10 +28,9 @@ and needs a live API to fetch categories/products from.
 ## 0. Prerequisites
 
 - A GitHub account with this repo pushed (see step 1).
-- Free accounts on [neon.tech](https://neon.tech), [cloudflare.com](https://cloudflare.com),
+- Free accounts on [neon.tech](https://neon.tech), [supabase.com](https://supabase.com),
   [render.com](https://render.com), and [vercel.com](https://vercel.com) — sign up
-  with GitHub on Neon/Render/Vercel to skip separate passwords (Cloudflare needs
-  its own account).
+  with GitHub on all four to skip separate passwords.
 
 ---
 
@@ -59,28 +58,27 @@ github.com/new — don't initialize it with a README, or the push will conflict.
 
 ---
 
-## 3. Cloudflare R2 — free image storage
+## 3. Supabase Storage — free image storage
 
-R2 is S3-compatible object storage: 10GB free storage forever, and — unlike
-S3 — **zero egress fees**, so serving product photos never costs anything.
-No credit card needed to activate the free tier.
+Supabase's free tier includes 1GB of Storage with a generous CDN cache, no
+credit card required. We only use the Storage product here — the project's
+built-in Postgres database goes unused since Neon already covers step 2.
 
-1. Sign up at cloudflare.com, then go to **R2 Object Storage** in the
-   dashboard sidebar (you may be asked to "enable R2" once, first time).
-2. **Create bucket** → give it a name (e.g. `quickchic-images`) → Automatic
-   region. This is `R2_BUCKET_NAME`.
-3. Open the bucket → **Settings** → **Public Access** → enable the `r2.dev`
-   subdomain. Copy the resulting URL (looks like
-   `https://pub-xxxxxxxx.r2.dev`) — this is `R2_PUBLIC_URL`. (A custom domain
-   works too if you have one, but `r2.dev` needs zero extra setup.)
-4. Back on the R2 overview page, copy the **Account ID** shown on the
-   right-hand side — this is `R2_ACCOUNT_ID`.
-5. **Manage API Tokens** → **Create API Token** → permissions "Object Read &
-   Write", scope it to just this bucket → Create. Copy the **Access Key ID**
-   and **Secret Access Key** it shows you (the secret is shown once) — these
-   are `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
-6. Save all five values — they're the `R2_*` vars for step 4, and
-   `R2_PUBLIC_URL` is also `NEXT_PUBLIC_R2_PUBLIC_URL` for step 6.
+1. Sign up at supabase.com → **New Project** → any name, a database
+   password (unused by this app, but required to create the project), and a
+   region.
+2. Once the project finishes provisioning, go to **Storage** in the sidebar
+   → **New bucket** → name it (e.g. `quickchic-images`) → toggle **Public
+   bucket** on (product photos need to be publicly readable) → Create. This
+   is `SUPABASE_STORAGE_BUCKET`.
+3. Go to **Project Settings → API**. Copy the **Project URL** — this is
+   `SUPABASE_URL`.
+4. On the same page, copy the **service_role** secret key (under "Project
+   API keys" — reveal it first) — this is `SUPABASE_SERVICE_ROLE_KEY`. This
+   key bypasses Row Level Security, so it's used server-side only (by
+   Render) and must never be shipped to the frontend.
+5. Save all three values — they're the `SUPABASE_*` vars for step 4, and
+   `SUPABASE_URL` is also `NEXT_PUBLIC_SUPABASE_URL` for step 6.
 
 ---
 
@@ -101,11 +99,9 @@ No credit card needed to activate the free tier.
    | `ADMIN_EMAIL` | the email you'll log into `/admin` with |
    | `ADMIN_PASSWORD` | a strong password (min 8 chars) |
    | `CORS_ORIGIN` | `http://localhost:3000` for now — you'll update this in step 7 |
-   | `R2_ACCOUNT_ID` | from step 3 |
-   | `R2_ACCESS_KEY_ID` | from step 3 |
-   | `R2_SECRET_ACCESS_KEY` | from step 3 |
-   | `R2_BUCKET_NAME` | from step 3 |
-   | `R2_PUBLIC_URL` | from step 3 (the `r2.dev` URL, no trailing slash) |
+   | `SUPABASE_URL` | from step 3 (the Project URL, no trailing slash) |
+   | `SUPABASE_SERVICE_ROLE_KEY` | from step 3 |
+   | `SUPABASE_STORAGE_BUCKET` | from step 3 |
 
    (`PORT` and `UPLOAD_MAX_FILE_SIZE_BYTES` have safe defaults — no need to set them.)
 
@@ -144,7 +140,7 @@ the seed script skips anything that already exists.
      `https://quickchic-api.onrender.com`, no trailing slash). Required — the
      build fails loudly if it's missing, rather than silently shipping a
      broken site.
-   - `NEXT_PUBLIC_R2_PUBLIC_URL` = the same `r2.dev` URL from step 3, no
+   - `NEXT_PUBLIC_SUPABASE_URL` = the same Project URL from step 3, no
      trailing slash. Without this, product/hero images will fail to load
      with a `next/image` "hostname not configured" error.
 5. Deploy. Note the resulting URL, e.g. `https://quickchic.vercel.app`.
@@ -168,10 +164,10 @@ redeploys automatically.
 ## 8. Verify end-to-end
 
 - Open the Vercel URL — browse categories and products, confirm images load
-  (they'll be served from your `r2.dev` URL).
+  (they'll be served from your Supabase project's Storage URL).
 - Go to `/admin`, log in with `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
 - Upload a product image — confirm it appears both in the admin UI and in
-  your R2 bucket's object list on the Cloudflare dashboard, and shows up on
+  your bucket's object list on the Supabase dashboard, and shows up on
   the live storefront.
 
 ---
@@ -193,9 +189,10 @@ Domains tab, update DNS per their instructions, then add the new domain to
 - **Neon free tier autosuspends compute** after inactivity too, with a similar
   brief wake delay on the next query — usually overlaps with Render's own
   wake-up, not a second wait.
-- **Cloudflare R2's free tier** (10GB storage, 1M writes/month, 10M reads/month,
-  and zero egress fees — forever, not a trial) is far more than a small
-  product catalog needs.
+- **Supabase's free tier** (1GB Storage, 2GB egress/month, plus the project
+  itself pausing after 1 week of total inactivity) is plenty for a small
+  product catalog — just note that if the whole Supabase project pauses,
+  you'll need to un-pause it from the dashboard before images load again.
 - None of these require a credit card to start. If the cold-start delay ever
   becomes a real problem, the fix is a paid "always on" tier on Render — no
   code changes needed either way.
@@ -210,9 +207,9 @@ Domains tab, update DNS per their instructions, then add the new domain to
   deployed but not reachable (still building, crashed, or wrong URL). Check
   `https://<your-service>.onrender.com/health` directly first.
 - **Images don't load / `next/image` hostname error** — confirm
-  `NEXT_PUBLIC_R2_PUBLIC_URL` is set on Vercel and matches your bucket's
-  `r2.dev` URL exactly (`next.config.ts` only whitelists that hostname if the
-  env var is set at build time).
+  `NEXT_PUBLIC_SUPABASE_URL` is set on Vercel and matches your Supabase
+  project's URL exactly (`next.config.ts` only whitelists that hostname if
+  the env var is set at build time), and that the bucket is set to public.
 - **Admin login works but nothing loads (products/categories empty)** — you
   haven't run the seed step (step 5) yet.
 - **CORS errors in the browser console on the public storefront** — `CORS_ORIGIN`

@@ -3,8 +3,8 @@ import path from "path";
 
 const apiUrl = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001");
 const isLocalApi = ["localhost", "127.0.0.1", "::1"].includes(apiUrl.hostname);
-const r2PublicUrl = process.env.NEXT_PUBLIC_R2_PUBLIC_URL
-  ? new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL)
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
   : undefined;
 
 const nextConfig: NextConfig = {
@@ -21,12 +21,12 @@ const nextConfig: NextConfig = {
         pathname: "/uploads/**",
         search: "",
       },
-      ...(r2PublicUrl
+      ...(supabaseUrl
         ? [
             {
-              protocol: r2PublicUrl.protocol.replace(":", "") as "http" | "https",
-              hostname: r2PublicUrl.hostname,
-              pathname: "/**",
+              protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",
+              hostname: supabaseUrl.hostname,
+              pathname: "/storage/v1/object/public/**",
             },
           ]
         : []),
