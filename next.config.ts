@@ -1,11 +1,18 @@
 import type { NextConfig } from "next";
 import path from "path";
 
-const apiUrl = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001");
+function parseOptionalUrl(name: string, value: string | undefined): URL | undefined {
+  if (!value) return undefined;
+  try {
+    return new URL(value);
+  } catch {
+    throw new Error(`${name} is set but is not a valid URL: "${value}"`);
+  }
+}
+
+const apiUrl = parseOptionalUrl("NEXT_PUBLIC_API_URL", process.env.NEXT_PUBLIC_API_URL) ?? new URL("http://localhost:3001");
 const isLocalApi = ["localhost", "127.0.0.1", "::1"].includes(apiUrl.hostname);
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
-  : undefined;
+const supabaseUrl = parseOptionalUrl("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
 
 const nextConfig: NextConfig = {
   turbopack: {
