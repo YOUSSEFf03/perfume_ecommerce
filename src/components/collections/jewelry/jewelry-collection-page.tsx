@@ -1,15 +1,9 @@
 import type { Category, Product } from "@/lib/api/types";
 import { CategoryQuickNav } from "@/components/collections/category-quick-nav";
 import { CollectionConnect } from "@/components/collections/collection-connect";
-import { ShopCollection, type ShopFilter } from "@/components/collections/shop-collection";
+import { ShopCollection } from "@/components/collections/shop-collection";
 import { JewelryHero } from "./jewelry-hero";
 import { JewelryCraftsmanship } from "./jewelry-craftsmanship";
-
-const TYPE_FILTERS: ShopFilter[] = [
-  { label: "Necklaces", bucket: 0 },
-  { label: "Rings & Earrings", bucket: 1 },
-  { label: "Bracelets", bucket: 2 },
-];
 
 export function JewelryCollectionPage({
   categories,
@@ -29,8 +23,7 @@ export function JewelryCollectionPage({
         dark
         eyebrow="The Full Edit"
         title="Discover the Collection"
-        description="Every piece in the cabinet, in one place — filter by type, or search for something specific."
-        filters={TYPE_FILTERS}
+        description="Every piece in the cabinet, in one place — search for something specific."
       />
 
       <JewelryCraftsmanship />

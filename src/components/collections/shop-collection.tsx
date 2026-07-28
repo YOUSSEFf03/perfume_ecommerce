@@ -9,19 +9,6 @@ import { SectionShell } from "@/components/collections/section-shell";
 import { VitrineFrame } from "@/components/ui/vitrine-frame";
 import { cn } from "@/lib/utils";
 
-/** A thematic filter chip. `bucket` is an index into the deterministic id-hash buckets — see bucketOf(). */
-export type ShopFilter = {
-  label: string;
-  bucket: number;
-};
-
-/** Deterministic string hash used to bucket products into editorial groups (no real taxonomy field exists). */
-function bucketOf(id: string, buckets: number): number {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
-  return Math.abs(hash) % buckets;
-}
-
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
@@ -49,9 +36,8 @@ function sortProducts(products: Product[], sort: SortKey): Product[] {
 /**
  * The single product showcase for a category page — replaces what used to be
  * several overlapping sections (Featured, shop-by-* shelves, New Arrivals).
- * Search, sort and the optional thematic filter chips all operate on the one
- * already-loaded product list; "Load More" reveals more of the same list
- * rather than a further section.
+ * Search and sort operate on the one already-loaded product list; "Load More"
+ * reveals more of the same list rather than a further section.
  */
 export function ShopCollection({
   products,
@@ -60,7 +46,6 @@ export function ShopCollection({
   eyebrow = "The Full Edit",
   title = "Shop the Collection",
   description,
-  filters,
   pageSize = 8,
 }: {
   products: Product[];
@@ -69,32 +54,19 @@ export function ShopCollection({
   eyebrow?: string;
   title?: string;
   description?: string;
-  filters?: ShopFilter[];
   pageSize?: number;
 }) {
-  const totalBuckets = filters?.length ?? 0;
-  const filterOptions = useMemo(
-    () => [{ label: "All", bucket: -1 }, ...(filters ?? [])],
-    [filters]
-  );
-  const [activeFilter, setActiveFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [visibleCount, setVisibleCount] = useState(pageSize);
 
-  function selectFilter(label: string) {
-    setActiveFilter(label);
-    setVisibleCount(pageSize);
-  }
-
   const filtered = useMemo(() => {
-    const activeBucket = filterOptions.find((f) => f.label === activeFilter)?.bucket ?? -1;
     const q = query.trim().toLowerCase();
-    const list = products
-      .filter((p) => activeBucket === -1 || bucketOf(p.id, totalBuckets) === activeBucket)
-      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q));
+    const list = products.filter(
+      (p) => !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
+    );
     return sortProducts(list, sort);
-  }, [products, filterOptions, activeFilter, query, sort, totalBuckets]);
+  }, [products, query, sort]);
 
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
@@ -125,34 +97,7 @@ export function ShopCollection({
   return (
     <SectionShell id="shop" eyebrow={eyebrow} title={title} description={description} dark={dark} glow={false}>
       <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          {filterOptions.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.map((f) => {
-                const active = f.label === activeFilter;
-                return (
-                  <button
-                    key={f.label}
-                    type="button"
-                    onClick={() => selectFilter(f.label)}
-                    className={cn(
-                      "rounded-full px-5 py-2.5 text-[11px] uppercase tracking-[0.16em] transition-colors",
-                      active
-                        ? dark
-                          ? "bg-gold text-ink"
-                          : "bg-ink text-ivory"
-                        : dark
-                          ? "border border-ivory/15 text-ivory/60 hover:border-gold hover:text-gold-light"
-                          : "border border-ink/15 text-ink/70 hover:border-gold hover:text-gold-dark"
-                    )}
-                  >
-                    {f.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-end">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative">
               <Search
@@ -213,7 +158,7 @@ export function ShopCollection({
           <ProductGrid products={visible} variant={variant} />
         ) : (
           <p className={cn("py-16 text-center text-sm", dark ? "text-ivory/60" : "text-muted-foreground")}>
-            Nothing matches yet — try a different filter or search term.
+            Nothing matches yet — try a different search term.
           </p>
         )}
 

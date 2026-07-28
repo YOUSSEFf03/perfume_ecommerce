@@ -18,7 +18,7 @@ export default async function Home() {
     <>
       <Hero />
       <Categories categories={categories} />
-      <ProductGallery products={featuredProducts.data} />
+      {featuredProducts.data.length > 0 && <ProductGallery products={featuredProducts.data} />}
       <About />
       <Testimonials />
       <InstagramGallery />

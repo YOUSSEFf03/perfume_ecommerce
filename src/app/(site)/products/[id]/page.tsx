@@ -113,7 +113,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             {product.name}
           </h1>
           <p className="mt-3 text-xl font-medium text-ink">${product.price.toFixed(2)}</p>
-          <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">
             {product.description}
           </p>
 
