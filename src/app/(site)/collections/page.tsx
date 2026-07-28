@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CollectionsPage() {
-  const categories = await getCategories();
+  const categories = await getCategories().catch(() => []);
 
   return (
     <div className="bg-ivory">

@@ -44,7 +44,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   if (!product) notFound();
 
   const [relatedResult, settings] = await Promise.all([
-    getProducts({ category: product.category.slug, limit: 5 }),
+    getProducts({ category: product.category.slug, limit: 5 }).catch(() => ({
+      data: [],
+      meta: { total: 0, page: 1, limit: 5, totalPages: 0 },
+    })),
     getSiteSettings().catch(() => FALLBACK_SITE_SETTINGS),
   ]);
   const related = relatedResult.data.filter((p) => p.id !== product.id).slice(0, 4);

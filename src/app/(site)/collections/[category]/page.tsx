@@ -18,7 +18,7 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { category: slug } = await params;
-  const categories = await getCategories();
+  const categories = await getCategories().catch(() => []);
   const category = categories.find((c) => c.slug === slug);
   if (!category) return {};
   return {
@@ -29,11 +29,14 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: { params: Params }) {
   const { category: slug } = await params;
-  const categories = await getCategories();
+  const categories = await getCategories().catch(() => []);
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 
-  const products = await getProducts({ category: slug, limit: 100 });
+  const products = await getProducts({ category: slug, limit: 100 }).catch(() => ({
+    data: [],
+    meta: { total: 0, page: 1, limit: 100, totalPages: 0 },
+  }));
 
   if (slug === "perfume") {
     return <PerfumeCollectionPage categories={categories} products={products.data} />;

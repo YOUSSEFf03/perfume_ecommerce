@@ -30,8 +30,11 @@ export default async function Home() {
   }
 
   const [categories, featuredProducts] = await Promise.all([
-    getCategories(),
-    getFeaturedProducts({ limit: 8 }),
+    getCategories().catch(() => []),
+    getFeaturedProducts({ limit: 8 }).catch(() => ({
+      data: [],
+      meta: { total: 0, page: 1, limit: 8, totalPages: 0 },
+    })),
   ]);
 
   return (
