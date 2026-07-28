@@ -4,7 +4,9 @@ import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 import { SparkleDivider } from "@/components/ui/sparkle-divider";
 
-const reviews = [
+type Review = { name: string; quote: string };
+
+const DEFAULT_REVIEWS: Review[] = [
   {
     name: "Layla H.",
     quote:
@@ -22,7 +24,7 @@ const reviews = [
   },
 ];
 
-export function Testimonials() {
+export function Testimonials({ reviews = DEFAULT_REVIEWS }: { reviews?: Review[] }) {
   return (
     <section className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-28">
       <motion.div
