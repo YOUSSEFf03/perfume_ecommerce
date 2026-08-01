@@ -18,7 +18,7 @@ export const siteConfig = {
     facebook: "https://facebook.com/quickchic",
     tiktok: "https://tiktok.com/@quickchic",
   },
-  address: "Beirut, Lebanon",
+  address: "Zgharta, Lebanon",
 } as const;
 
 export const navLinks = [

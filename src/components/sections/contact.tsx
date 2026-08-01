@@ -1,12 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MessageCircle, Mail, MapPin } from "lucide-react";
+import { MessageCircle, MapPin } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { generalInquiryLink } from "@/lib/whatsapp";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { SparkleDivider } from "@/components/ui/sparkle-divider";
-import { InstagramIcon, FacebookIcon } from "@/components/ui/social-icons";
+import { InstagramIcon } from "@/components/ui/social-icons";
 
 export function Contact() {
   const { whatsappNumber } = useSiteSettings();
@@ -47,23 +47,20 @@ export function Contact() {
           Message Us on WhatsApp
         </a>
 
-        <div className="mx-auto mt-12 grid max-w-2xl grid-cols-1 gap-6 border-t border-ivory/10 pt-10 text-left sm:grid-cols-3">
-          <div className="flex items-center gap-3 text-ivory/80">
-            <Mail className="h-4 w-4 shrink-0 text-gold-light" />
-            <span className="text-sm">{siteConfig.email}</span>
-          </div>
+        <div className="mx-auto mt-12 grid max-w-2xl grid-cols-1 gap-6 border-t border-ivory/10 pt-10 text-left sm:grid-cols-2">
           <div className="flex items-center gap-3 text-ivory/80">
             <MapPin className="h-4 w-4 shrink-0 text-gold-light" />
             <span className="text-sm">{siteConfig.address}</span>
           </div>
-          <div className="flex items-center gap-3">
-            <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-ivory/80 hover:text-gold-light">
-              <InstagramIcon className="h-4 w-4" />
-            </a>
-            <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-ivory/80 hover:text-gold-light">
-              <FacebookIcon className="h-4 w-4" />
-            </a>
-          </div>
+          <a
+            href={siteConfig.social.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 text-ivory/80 hover:text-gold-light"
+          >
+            <InstagramIcon className="h-4 w-4 shrink-0 text-gold-light" />
+            <span className="text-sm">@quick.chic.lb</span>
+          </a>
         </div>
       </motion.div>
     </section>

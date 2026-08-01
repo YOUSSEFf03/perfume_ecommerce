@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import type { Category } from "@/lib/api/types";
 import { SparkleDivider } from "@/components/ui/sparkle-divider";
-import { InstagramIcon, FacebookIcon, TikTokIcon } from "@/components/ui/social-icons";
+import { InstagramIcon } from "@/components/ui/social-icons";
 
 export function Footer({ categories }: { categories: Category[] }) {
   return (
@@ -56,9 +56,6 @@ export function Footer({ categories }: { categories: Category[] }) {
             </h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-gold-dark" /> {siteConfig.email}
-              </li>
-              <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gold-dark" /> {siteConfig.address}
               </li>
             </ul>
@@ -71,24 +68,6 @@ export function Footer({ categories }: { categories: Category[] }) {
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-gold hover:text-gold-dark"
               >
                 <InstagramIcon className="h-4 w-4" />
-              </a>
-              <a
-                href={siteConfig.social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-gold hover:text-gold-dark"
-              >
-                <FacebookIcon className="h-4 w-4" />
-              </a>
-              <a
-                href={siteConfig.social.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-gold hover:text-gold-dark"
-              >
-                <TikTokIcon className="h-4 w-4" />
               </a>
             </div>
           </div>

@@ -3,7 +3,6 @@ import { Hero } from "@/components/sections/hero";
 import { Categories } from "@/components/sections/categories";
 import { ProductGallery } from "@/components/sections/product-gallery";
 import { About } from "@/components/sections/about";
-import { Testimonials } from "@/components/sections/testimonials";
 import { InstagramGallery } from "@/components/sections/instagram-gallery";
 import { Contact } from "@/components/sections/contact";
 import { PerfumeHomePage } from "@/components/home/perfume-home-page";
@@ -43,7 +42,6 @@ export default async function Home() {
       <Categories categories={categories} />
       {featuredProducts.data.length > 0 && <ProductGallery products={featuredProducts.data} />}
       <About />
-      <Testimonials />
       <InstagramGallery />
       <Contact />
     </>

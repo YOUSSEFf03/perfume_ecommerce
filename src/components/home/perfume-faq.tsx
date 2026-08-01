@@ -23,11 +23,6 @@ const FAQS = [
       "That's what the conversation is for. Tell us what you usually wear, or what you're drawn to, and we'll help you narrow it down before you commit.",
   },
   {
-    question: "Can I exchange or return a fragrance?",
-    answer:
-      "Message us — we handle it case by case, and we'd rather sort it out with you directly than hide behind a policy page.",
-  },
-  {
     question: "Is every fragrance shown here in stock?",
     answer:
       "The edit reflects what's currently in the cabinet. If something's out, we'll say so upfront and can often source it.",
